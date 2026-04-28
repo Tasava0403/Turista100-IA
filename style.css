@@ -1,0 +1,615 @@
+/* ============================================================
+   STYLE.CSS - Turista Mundial
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700&display=swap');
+
+:root {
+  --bg: #f0ebe0;
+  --board-bg: #e8dcc8;
+  --board-border: #8b6914;
+  --cell-bg: #faf7f0;
+  --cell-border: #c9b87a;
+  --cell-empty: transparent;
+  --text-dark: #2c1a06;
+  --text-mid: #5c4010;
+  --panel-bg: rgba(255,252,242,0.92);
+  --shadow: 0 4px 16px rgba(100,60,0,0.18);
+  --accent: #c0843b;
+  --dice-bg: #fff;
+  --dice-pip: #1a1a2e;
+  --modal-bg: rgba(30,15,0,0.55);
+  --btn-primary: #2d6a4f;
+  --btn-danger: #c0392b;
+  --btn-warning: #d4a017;
+  --btn-info: #1565c0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background texture */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(192,132,59,0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(45,106,79,0.08) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   SETUP SCREEN
+   ============================================================ */
+#setup-screen {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  z-index: 100;
+  background: linear-gradient(135deg, #f0ebe0 0%, #e2d5b8 100%);
+}
+
+.setup-card {
+  background: var(--panel-bg);
+  border: 3px solid var(--board-border);
+  border-radius: 20px;
+  padding: 40px 50px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  max-width: 420px;
+  width: 90%;
+}
+
+.setup-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 2rem;
+  color: var(--board-border);
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+.setup-subtitle {
+  color: var(--text-mid);
+  margin-bottom: 30px;
+  font-size: 0.95rem;
+}
+
+.player-select {
+  display: flex; gap: 12px; justify-content: center;
+  margin-bottom: 10px;
+}
+
+.player-select button {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  border: 3px solid var(--cell-border);
+  background: var(--cell-bg);
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Nunito', sans-serif;
+  color: var(--text-dark);
+}
+
+.player-select button:hover {
+  background: var(--board-border);
+  color: white;
+  border-color: var(--board-border);
+  transform: scale(1.1);
+}
+
+.setup-hint { font-size: 0.85rem; color: var(--text-mid); margin-top: 8px; }
+
+/* ============================================================
+   GAME SCREEN
+   ============================================================ */
+#game-screen {
+  display: none;
+  flex-direction: column;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   PLAYER PANELS (4 corners)
+   ============================================================ */
+.player-panel {
+  position: fixed;
+  background: var(--panel-bg);
+  border: 2px solid var(--cell-border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  min-width: 160px;
+  box-shadow: var(--shadow);
+  z-index: 50;
+  transition: all 0.3s;
+}
+
+#panel-tl { top: 12px; left: 12px; }
+#panel-tr { top: 12px; right: 12px; }
+#panel-bl { bottom: 12px; left: 12px; }
+#panel-br { bottom: 12px; right: 12px; }
+
+.player-panel.active-player {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(192,132,59,0.4), var(--shadow);
+  transform: scale(1.04);
+}
+
+.player-panel.eliminated {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.panel-header {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.player-money {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--btn-primary);
+}
+
+.player-props { font-size: 0.8rem; color: var(--text-mid); }
+.player-status { font-size: 0.78rem; color: var(--btn-danger); margin-top: 2px; }
+
+/* ============================================================
+   BOARD AREA
+   ============================================================ */
+#board-container {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 100px 20px 120px;
+  overflow: auto;
+}
+
+#game-board {
+  display: grid;
+  gap: 3px;
+  background: var(--board-bg);
+  border: 4px solid var(--board-border);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 8px 32px rgba(100,60,0,0.22);
+}
+
+/* ============================================================
+   BOARD CELLS
+   ============================================================ */
+.board-cell {
+  width: 72px;
+  height: 80px;
+  border-radius: 6px;
+  border: 1.5px solid var(--cell-border);
+  background: var(--cell-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  overflow: hidden;
+  font-size: 0.6rem;
+}
+
+.board-cell:hover {
+  transform: scale(1.06);
+  z-index: 10;
+  box-shadow: 0 4px 14px rgba(100,60,0,0.25);
+}
+
+.empty-cell {
+  border: none;
+  background: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.empty-cell:hover { transform: none; box-shadow: none; }
+
+/* Color strip for properties */
+.color-strip {
+  width: 100%;
+  height: 10px;
+  border-radius: 4px 4px 0 0;
+  flex-shrink: 0;
+}
+
+/* Cell image area */
+.cell-image {
+  width: 36px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: rgba(0,0,0,0.04);
+  margin: 2px 0 1px;
+  font-size: 1.2rem;
+  border: 1px dashed rgba(0,0,0,0.12);
+  position: relative;
+}
+
+/* Image placeholder label */
+.cell-image::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: -1px;
+  left: 50%; transform: translateX(-50%);
+  font-size: 0.42rem;
+  color: rgba(0,0,0,0.35);
+  white-space: nowrap;
+}
+
+.cell-icon { font-size: 1.3rem; line-height: 1; }
+
+.cell-name {
+  font-size: 0.52rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-dark);
+  line-height: 1.1;
+  padding: 0 2px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-price {
+  font-size: 0.48rem;
+  color: var(--btn-primary);
+  font-weight: 700;
+}
+
+.cell-number {
+  position: absolute;
+  top: 1px; left: 2px;
+  font-size: 0.44rem;
+  color: rgba(0,0,0,0.3);
+  font-weight: 700;
+}
+
+/* Cell type colors */
+.type-start { background: #e8f5e9; border-color: #4caf50; }
+.type-jail { background: #fce4ec; border-color: #e91e63; }
+.type-neutral { background: #e3f2fd; border-color: #42a5f5; }
+.type-surprise { background: #fff9e6; border-color: #ffc107; }
+.type-trap { background: #fbe9e7; border-color: #ff7043; }
+
+/* Owner indicator */
+.cell-owner {
+  position: absolute;
+  bottom: 2px; right: 2px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+
+/* Player tokens */
+.cell-tokens {
+  position: absolute;
+  bottom: 2px; left: 2px;
+  display: flex; gap: 1px;
+  flex-wrap: wrap;
+}
+
+.player-token {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  font-size: 0.5rem;
+  font-weight: 700;
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid white;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* Houses display */
+.cell-houses {
+  font-size: 0.55rem;
+  line-height: 1;
+}
+
+.house { font-size: 0.6rem; }
+.hotel { font-size: 0.7rem; }
+
+/* Highlighted cell (current player) */
+.board-cell.highlighted {
+  outline: 3px solid gold;
+  outline-offset: -1px;
+  animation: pulse 0.8s infinite alternate;
+}
+
+@keyframes pulse {
+  from { outline-color: gold; }
+  to { outline-color: #ff9900; }
+}
+
+/* ============================================================
+   CONTROLS BAR (bottom)
+   ============================================================ */
+#controls-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--panel-bg);
+  border-top: 2px solid var(--cell-border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  z-index: 50;
+  box-shadow: 0 -4px 16px rgba(100,60,0,0.12);
+  flex-wrap: wrap;
+}
+
+#current-turn {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Dice area */
+#dice-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.die {
+  width: 52px; height: 52px;
+  background: var(--dice-bg);
+  border: 2px solid #333;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 6px;
+  gap: 2px;
+  box-shadow: 3px 3px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.5);
+  transition: transform 0.1s;
+}
+
+.die.rolling {
+  animation: shake 0.1s infinite;
+}
+
+.die.landed {
+  animation: land 0.3s ease-out;
+}
+
+@keyframes shake {
+  0% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+  100% { transform: rotate(-8deg); }
+}
+
+@keyframes land {
+  0% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.pip {
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.05s;
+}
+
+.pip.active { background: var(--dice-pip); }
+
+/* Control Buttons */
+.ctrl-btn {
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+
+.ctrl-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.ctrl-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+#roll-btn { background: var(--btn-primary); color: white; }
+#build-btn { background: var(--btn-info); color: white; }
+#mortgage-btn { background: var(--btn-warning); color: white; }
+
+/* ============================================================
+   GAME LOG
+   ============================================================ */
+#log-panel {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 220px;
+  max-height: 320px;
+  background: var(--panel-bg);
+  border: 2px solid var(--cell-border);
+  border-radius: 14px;
+  overflow-y: auto;
+  padding: 10px;
+  z-index: 40;
+  box-shadow: var(--shadow);
+}
+
+#log-title {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-mid);
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--cell-border);
+  padding-bottom: 4px;
+}
+
+.log-entry {
+  font-size: 0.75rem;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  line-height: 1.3;
+}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: var(--modal-bg);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  backdrop-filter: blur(3px);
+}
+
+.modal-box {
+  background: var(--cell-bg);
+  border: 2px solid var(--board-border);
+  border-radius: 18px;
+  padding: 24px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-box h3 {
+  font-family: 'Cinzel Decorative', serif;
+  color: var(--board-border);
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+/* Buy dialog */
+#buy-prop-color {
+  width: 100%; height: 8px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.prop-info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  font-size: 0.9rem;
+}
+
+.buy-actions {
+  display: flex; gap: 12px; margin-top: 16px;
+}
+
+.btn-yes {
+  flex: 1; padding: 10px;
+  background: var(--btn-primary); color: white;
+  border: none; border-radius: 10px;
+  font-family: 'Nunito', sans-serif; font-weight: 700;
+  cursor: pointer; font-size: 0.95rem;
+}
+
+.btn-no {
+  flex: 1; padding: 10px;
+  background: var(--btn-danger); color: white;
+  border: none; border-radius: 10px;
+  font-family: 'Nunito', sans-serif; font-weight: 700;
+  cursor: pointer; font-size: 0.95rem;
+}
+
+/* Build/Mortgage list */
+.build-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--cell-border);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  background: white;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.build-item-info {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.82rem;
+}
+
+.build-color {
+  width: 12px; height: 12px;
+  border-radius: 50%; flex-shrink: 0;
+}
+
+.build-item-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.btn-small {
+  padding: 4px 8px;
+  border: none; border-radius: 6px;
+  font-size: 0.72rem; font-weight: 700;
+  cursor: pointer; font-family: 'Nunito', sans-serif;
+}
+
+.btn-build { background: var(--btn-primary); color: white; }
+.btn-sell-h { background: var(--btn-warning); color: white; }
+.btn-mortgage { background: var(--btn-danger); color: white; }
+.btn-unmortgage { background: var(--btn-info); color: white; }
+
+.close-btn {
+  display: block; width: 100%; margin-top: 14px;
+  padding: 9px; background: #555; color: white;
+  border: none; border-radius: 10px;
+  font-family: 'Nunito', sans-serif; font-weight: 700;
+  cursor: pointer; font-size: 0.9rem;
+}
+
+/* Info modal table */
+.info-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.info-table td { padding: 5px 8px; border-bottom: 1px solid rgba(0,0,0,0.06); }
+.info-table td:first-child { color: var(--text-mid); }
+.info-table td:last-child { text-align: right; }
+.btn-close-info {
+  display: block; width: 100%; margin-top: 14px;
+  padding: 9px; background: var(--btn-info); color: white;
+  border: none; border-radius: 10px;
+  font-family: 'Nunito', sans-serif; font-weight: 700;
+  cursor: pointer; font-size: 0.9rem;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--cell-border); border-radius: 4px; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .board-cell { width: 52px; height: 60px; }
+  .cell-image { width: 26px; height: 22px; font-size: 0.9rem; }
+  .cell-icon { font-size: 1rem; }
+  #log-panel { display: none; }
+  .player-panel { min-width: 120px; padding: 8px 10px; }
+  #controls-bar { gap: 10px; padding: 8px 10px; }
+  .ctrl-btn { padding: 7px 12px; font-size: 0.8rem; }
+  .die { width: 42px; height: 42px; }
+}

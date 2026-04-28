@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turista Mundial</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== SETUP SCREEN ========== -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <h1 class="setup-title">🌍 Turista Mundial</h1>
+    <p class="setup-subtitle">El viaje a través del tiempo y el espacio</p>
+    <p style="margin-bottom:20px;color:var(--text-mid);font-size:0.9rem">¿Cuántos jugadores?</p>
+    <div class="player-select">
+      <button onclick="startGame(2)">2<br><span style="font-size:0.65rem">jugadores</span></button>
+      <button onclick="startGame(3)">3<br><span style="font-size:0.65rem">jugadores</span></button>
+      <button onclick="startGame(4)">4<br><span style="font-size:0.65rem">jugadores</span></button>
+    </div>
+    <p class="setup-hint">Dinero inicial: $170,000 · Premio al pasar salida: $30,000</p>
+  </div>
+</div>
+
+<!-- ========== GAME SCREEN ========== -->
+<div id="game-screen">
+
+  <!-- Player panels (4 corners) -->
+  <div class="player-panel" id="panel-tl"></div>
+  <div class="player-panel" id="panel-tr"></div>
+  <div class="player-panel" id="panel-bl"></div>
+  <div class="player-panel" id="panel-br"></div>
+
+  <!-- Game log sidebar -->
+  <div id="log-panel">
+    <div id="log-title">📋 Registro de Juego</div>
+    <div id="game-log"></div>
+  </div>
+
+  <!-- Board -->
+  <div id="board-container">
+    <div id="game-board"></div>
+  </div>
+
+  <!-- Controls bar (bottom) -->
+  <div id="controls-bar">
+    <div id="current-turn">Turista Mundial</div>
+
+    <div id="dice-area">
+      <div class="die" id="die1"></div>
+      <div class="die" id="die2"></div>
+    </div>
+
+    <button class="ctrl-btn" id="roll-btn" disabled>🎲 Lanzar Dados</button>
+    <button class="ctrl-btn" id="build-btn">🏗️ Construir</button>
+    <button class="ctrl-btn" id="mortgage-btn">🏦 Hipotecar</button>
+  </div>
+</div>
+
+<!-- ========== MODALS ========== -->
+
+<!-- Buy Property Modal -->
+<div class="modal-overlay" id="buy-modal">
+  <div class="modal-box">
+    <h3>🏷️ Comprar Propiedad</h3>
+    <div id="buy-prop-color"></div>
+    <h2 style="text-align:center;margin-bottom:12px;font-size:1.3rem" id="buy-prop-name"></h2>
+    <div class="prop-info-row"><span>Precio de compra</span><strong id="buy-prop-price"></strong></div>
+    <div class="prop-info-row"><span>Renta base</span><strong id="buy-prop-rent"></strong></div>
+    <div class="prop-info-row"><span>Costo por casa</span><strong id="buy-prop-house"></strong></div>
+    <div class="buy-actions">
+      <button class="btn-yes" id="btn-buy-yes">✅ Comprar</button>
+      <button class="btn-no" id="btn-buy-no">❌ Pasar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Build Modal -->
+<div class="modal-overlay" id="build-modal">
+  <div class="modal-box">
+    <h3>🏗️ Construir / Vender</h3>
+    <div id="build-list"></div>
+    <button class="close-btn" id="close-build">Cerrar</button>
+  </div>
+</div>
+
+<!-- Mortgage Modal -->
+<div class="modal-overlay" id="mortgage-modal">
+  <div class="modal-box">
+    <h3>🏦 Hipotecar / Gestionar</h3>
+    <div id="mortgage-list"></div>
+    <button class="close-btn" id="close-mortgage">Cerrar</button>
+  </div>
+</div>
+
+<!-- Property Info Modal -->
+<div class="modal-overlay" id="info-modal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box" id="info-modal-content"></div>
+</div>
+
+<!-- ========== SCRIPTS ========== -->
+<script src="properties.js"></script>
+<script src="board.js"></script>
+<script src="dice.js"></script>
+<script src="rent.js"></script>
+<script src="game.js"></script>
+
+</body>
+</html>
