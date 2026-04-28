@@ -20,28 +20,28 @@
 const CELL_POSITIONS = [
   null, // placeholder for 0
   // Row 0 (top), cols 0..14 → spaces 1-15
-  [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[0,11],[0,12],[0,13],[0,14],
+  [0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 10], [0, 11], [0, 12], [0, 13], [0, 14],
   // Down right side col 14, rows 1..4 → spaces 16-19
-  [1,14],[2,14],[3,14],[4,14],
+  [1, 14], [2, 14], [3, 14], [4, 14],
   // Left along row 4, cols 13..10 → spaces 20-23
-  [4,13],[4,12],[4,11],[4,10],
+  [4, 13], [4, 12], [4, 11], [4, 10],
   // Down col 10 rows 5..8 → spaces 24-27
-  [5,10],[6,10],[7,10],[8,10],
+  [5, 10], [6, 10], [7, 10], [8, 10],
   // Right along row 8, cols 11..14 → spaces 28-31
-  [8,11],[8,12],[8,13],[8,14],
+  [8, 11], [8, 12], [8, 13], [8, 14],
   // Down col 14, rows 9..12 → spaces 32-35
-  [9,14],[10,14],[11,14],[12,14],
+  [9, 14], [10, 14], [11, 14], [12, 14],
   // Left along row 12, cols 13..0 → spaces 36-49
-  [12,13],[12,12],[12,11],[12,10],[12,9],[12,8],[12,7],[12,6],[12,5],[12,4],[12,3],[12,2],[12,1],[12,0],
+  [12, 13], [12, 12], [12, 11], [12, 10], [12, 9], [12, 8], [12, 7], [12, 6], [12, 5], [12, 4], [12, 3], [12, 2], [12, 1], [12, 0],
   // Up col 0, rows 11..1 → spaces 50-60
-  [11,0],[10,0],[9,0],[8,0],[7,0],[6,0],[5,0],[4,0],[3,0],[2,0],[1,0],
+  [11, 0], [10, 0], [9, 0], [8, 0], [7, 0], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0],
 ];
 
 // Helper to convert hex color to r,g,b string
 function hexToRgb(hex) {
-  const r = parseInt(hex.slice(1,3), 16);
-  const g = parseInt(hex.slice(3,5), 16);
-  const b = parseInt(hex.slice(5,7), 16);
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
   return `${r},${g},${b}`;
 }
 
@@ -102,10 +102,29 @@ function renderBoard(game) {
         // Icon area (image placeholder)
         const imgBox = document.createElement('div');
         imgBox.className = 'cell-image';
-        const icon = document.createElement('span');
-        icon.className = 'cell-icon';
-        icon.textContent = getCellIcon(space.type, space.name);
-        imgBox.appendChild(icon);
+
+        const imgSrc = getCellImage(space.type, space.name);
+        if (imgSrc) {
+          const img = document.createElement('img');
+          img.src = imgSrc;
+          img.alt = space.name;
+          img.className = 'cell-img';
+          // Si la imagen falla, muestra emoji de respaldo
+          img.onerror = function () {
+            this.style.display = 'none';
+            const fallback = document.createElement('span');
+            fallback.className = 'cell-icon';
+            fallback.textContent = getCellFallback(space.type);
+            imgBox.appendChild(fallback);
+          };
+          imgBox.appendChild(img);
+        } else {
+          const icon = document.createElement('span');
+          icon.className = 'cell-icon';
+          icon.textContent = getCellFallback(space.type);
+          imgBox.appendChild(icon);
+        }
+
         cell.appendChild(imgBox);
 
         // Name
@@ -154,30 +173,75 @@ function renderBoard(game) {
   }
 }
 
-function getCellIcon(type, name) {
-  const icons = {
-    'start': '🚀', 'jail': '⛓️', 'neutral': '🏕️',
-    'surprise': '🎁', 'trap': '⚠️',
-  };
-  const propIcons = {
-    'Triásico':'🦕','Jurásico':'🦖','Cretácico':'🌿',
-    'Rusia':'🇷🇺','China':'🇨🇳','NorCorea':'🇰🇵',
-    'EU':'🇺🇸','Canadá':'🇨🇦','México':'🇲🇽',
-    'Unión Soviética':'☭','Imperio Chino':'🏯','Alemania Nazi':'⚔️',
-    'Imperio Maya':'🔺','Imperio Mexica':'🦅','Imperio Tlaxcalteca':'🏛️',
-    'Edad de piedra':'🪨','Edad de bronce':'🥉','Edad de hierro':'⚙️',
-    'Planeta Tierra':'🌍','Marte':'🔴','Saturno':'🪐',
-    'Inglaterra':'🏰','España':'⚜️','Portugal':'⛵',
-    'Templarios':'✝️','Romanos':'🏛️','Vikingos':'🪓',
-    'Amazonas':'🌿','Congo':'🦁','Australia':'🦘',
-    'UNAM':'🎓','POLI':'⚗️','TEC Pachuca':'🔬',
-    'Ayer':'⏮️','Hoy':'⏺️','Mañana':'⏭️',
-    'Tuzobus':'🚌','Metro':'🚇','Taxi':'🚕',
-    'Era de hielo':'❄️','Antropoceno':'🌡️','Interplanetaria':'🚀',
-    'Lobby':'🏨','Campamento':'⛺','Estación Meteorológica':'🌤️',
-  };
-  if (type === 'property') return propIcons[name] || '🏠';
-  return icons[type] || '❓';
+// En board.js, reemplaza la función getCellIcon completa:
+
+const CELL_IMAGES = {
+  // Espaciales especiales
+  'Salida': 'img/salida.png',
+  'Trampa': 'img/trampa.png',
+  'Sorpresa': 'img/sorpresa.png',
+  'Calabozo': 'img/calabozo.png',
+  'Lobby': 'img/lobby.png',
+  'Campamento': 'img/campamento.png',
+  'Estación Meteorológica': 'img/estacion.png',
+
+  // Propiedades
+  'Triásico': 'img/triasico.png',
+  'Jurásico': 'img/jurasico.png',
+  'Cretácico': 'img/cretacico.jpg',
+  'Rusia': 'img/rusia.jpg',
+  'China': 'img/china.png',
+  'NorCorea': 'img/no-corea.jpg',
+  'EU': 'img/eu.png',
+  'Canadá': 'img/canada.jpeg',
+  'México': 'img/mexico.jpg',
+  'Unión Soviética': 'img/union-sovietica.jpg',
+  'Imperio Chino': 'img/imperio-chino.jpg',
+  'Alemania Nazi': 'img/alemania.jpeg',
+  'Imperio Maya': 'img/imperio-maya.jpg',
+  'Imperio Mexica': 'img/imperio-mexica.jpeg',
+  'Imperio Tlaxcalteca': 'img/imperio-tlaxcalteca.jpeg',
+  'Edad de piedra': 'img/edad-piedra.jpeg',
+  'Edad de bronce': 'img/edad-bronce.jpeg',
+  'Edad de hierro': 'img/edad-hierro.jpeg',
+  'Planeta Tierra': 'img/planeta-tierra.jpg',
+  'Marte': 'img/marte.jpg',
+  'Saturno': 'img/saturno.jpg',
+  'Inglaterra': 'img/inglaterra.jpg',
+  'España': 'img/espana.jpg',
+  'Portugal': 'img/portugal.jpeg',
+  'Templarios': 'img/templarios.jpeg',
+  'Romanos': 'img/romanos.jpg',
+  'Vikingos': 'img/vikingos.jpg',
+  'Amazonas': 'img/amazonas.jpg',
+  'Congo': 'img/congo.jpeg',
+  'Australia': 'img/australia.jpg',
+  'UNAM': 'img/UNAM.jpg',
+  'POLI': 'img/IPN.jpg',
+  'TEC Pachuca': 'img/pachuca.png',
+  'Ayer': 'img/ayer.jpg',
+  'Hoy': 'img/hoy.jpg',
+  'Mañana': 'img/mañana.jpg',
+  'Tuzobus': 'img/tuzobus.jpeg',
+  'Metro': 'img/metro.jpg',
+  'Taxi': 'img/taxi.jpeg',
+  'Era de hielo': 'img/era-hielo.jpg',
+  'Antropoceno': 'img/antropoceno.jpeg',
+  'Interplanetaria': 'img/interplanetaria.jpeg',
+};
+
+// Imagen de respaldo si no existe la imagen de la casilla
+const FALLBACK_ICON = {
+  'start': '🚀', 'jail': '⛓️', 'neutral': '🏕️',
+  'surprise': '🎁', 'trap': '⚠️', 'property': '🏠',
+};
+
+function getCellImage(type, name) {
+  return CELL_IMAGES[name] || null;
+}
+
+function getCellFallback(type) {
+  return FALLBACK_ICON[type] || '❓';
 }
 
 function updateCellOwner(spaceId, playerIndex) {
@@ -187,7 +251,7 @@ function updateCellOwner(spaceId, playerIndex) {
     ownerEl.innerHTML = '';
     ownerEl.style.background = 'transparent';
   } else {
-    const colors = ['#e74c3c','#3498db','#2ecc71','#f39c12'];
+    const colors = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12'];
     ownerEl.style.background = colors[playerIndex];
     ownerEl.title = `Propietario: Jugador ${playerIndex + 1}`;
   }
@@ -217,7 +281,7 @@ function updatePlayerTokens(players) {
     token.className = 'player-token';
     token.style.background = player.color;
     token.style.color = 'white';
-    token.innerHTML = PLAYER_TOKEN_SHAPES[idx] || `<span>${idx+1}</span>`;
+    token.innerHTML = PLAYER_TOKEN_SHAPES[idx] || `<span>${idx + 1}</span>`;
     token.title = player.name;
     tokensEl.appendChild(token);
   });
