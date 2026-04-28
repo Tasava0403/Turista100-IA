@@ -10,31 +10,115 @@
 
 <!-- ========== SETUP SCREEN ========== -->
 <div id="setup-screen">
-  <div class="setup-card">
-    <h1 class="setup-title">🌍 Turista Mundial</h1>
-    <p class="setup-subtitle">El viaje a través del tiempo y el espacio</p>
-    <p style="margin-bottom:20px;color:var(--text-mid);font-size:0.9rem">¿Cuántos jugadores?</p>
-    <div class="player-select">
-      <button onclick="startGame(2)">2<br><span style="font-size:0.65rem">jugadores</span></button>
-      <button onclick="startGame(3)">3<br><span style="font-size:0.65rem">jugadores</span></button>
-      <button onclick="startGame(4)">4<br><span style="font-size:0.65rem">jugadores</span></button>
+  <!-- Animated world map background particles -->
+  <div class="setup-bg">
+    <div class="globe-ring ring1"></div>
+    <div class="globe-ring ring2"></div>
+    <div class="globe-ring ring3"></div>
+    <div class="orbit-dot dot1">🌍</div>
+    <div class="orbit-dot dot2">🚀</div>
+    <div class="orbit-dot dot3">🏛️</div>
+    <div class="orbit-dot dot4">🦕</div>
+  </div>
+
+  <div class="setup-content">
+    <!-- Logo area -->
+    <div class="setup-logo">
+      <div class="logo-globe">🌐</div>
+      <h1 class="setup-title">Turista<br>Mundial</h1>
+      <div class="setup-tagline">El viaje a través del tiempo y el espacio</div>
     </div>
-    <p class="setup-hint">Dinero inicial: $170,000 · Premio al pasar salida: $30,000</p>
+
+    <!-- Region preview badges -->
+    <div class="region-badges">
+      <span class="rbadge" style="--c:#8B5E3C">🦕 Prehistoria</span>
+      <span class="rbadge" style="--c:#CC2936">🇷🇺 Asia</span>
+      <span class="rbadge" style="--c:#1565C0">🇺🇸 América</span>
+      <span class="rbadge" style="--c:#2E7D32">🔺 Mesoamérica</span>
+      <span class="rbadge" style="--c:#01579B">🪐 Cosmos</span>
+      <span class="rbadge" style="--c:#B71C1C">🏰 Europa</span>
+    </div>
+
+    <!-- Player count selection -->
+    <div class="setup-card">
+      <p class="setup-question">¿Cuántos turistas juegan?</p>
+      <div class="player-select">
+        <button onclick="startGame(2)" class="player-btn">
+          <div class="player-btn-tokens">
+            <span class="mini-token" style="background:#e74c3c"></span>
+            <span class="mini-token" style="background:#3498db"></span>
+          </div>
+          <span class="player-btn-num">2</span>
+          <span class="player-btn-label">Jugadores</span>
+        </button>
+        <button onclick="startGame(3)" class="player-btn">
+          <div class="player-btn-tokens">
+            <span class="mini-token" style="background:#e74c3c"></span>
+            <span class="mini-token" style="background:#3498db"></span>
+            <span class="mini-token" style="background:#2ecc71"></span>
+          </div>
+          <span class="player-btn-num">3</span>
+          <span class="player-btn-label">Jugadores</span>
+        </button>
+        <button onclick="startGame(4)" class="player-btn">
+          <div class="player-btn-tokens">
+            <span class="mini-token" style="background:#e74c3c"></span>
+            <span class="mini-token" style="background:#3498db"></span>
+            <span class="mini-token" style="background:#2ecc71"></span>
+            <span class="mini-token" style="background:#f39c12"></span>
+          </div>
+          <span class="player-btn-num">4</span>
+          <span class="player-btn-label">Jugadores</span>
+        </button>
+      </div>
+
+      <div class="setup-rules">
+        <div class="rule-item">💰 <span>$170,000 de inicio</span></div>
+        <div class="rule-item">🏦 <span>$30,000 al pasar Salida</span></div>
+        <div class="rule-item">🎲 <span>3 dobles = calabozo</span></div>
+        <div class="rule-item">🏆 <span>Último en pie gana</span></div>
+      </div>
+    </div>
+
+    <!-- Token preview -->
+    <div class="token-preview">
+      <span class="token-preview-label">Tus piezas:</span>
+      <div class="token-preview-pieces">
+        <div class="tp-piece" style="--pc:#e74c3c" title="Jugador 1 · Sombrero de copa">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="14" width="16" height="3" rx="1"/><rect x="7" y="7" width="10" height="8" rx="1"/><rect x="8" y="5" width="8" height="3" rx="1"/></svg>
+        </div>
+        <div class="tp-piece" style="--pc:#3498db" title="Jugador 2 · Barco">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17l2-8h14l2 8H3z"/><path d="M8 9V6h8v3"/><rect x="10" y="4" width="4" height="3" rx="1"/></svg>
+        </div>
+        <div class="tp-piece" style="--pc:#2ecc71" title="Jugador 3 · Estrella">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        </div>
+        <div class="tp-piece" style="--pc:#f39c12" title="Jugador 4 · Diamante">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 22,9 12,22 2,9"/></svg>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
 <!-- ========== GAME SCREEN ========== -->
 <div id="game-screen">
 
-  <!-- Player panels (4 corners) -->
-  <div class="player-panel" id="panel-tl"></div>
-  <div class="player-panel" id="panel-tr"></div>
-  <div class="player-panel" id="panel-bl"></div>
-  <div class="player-panel" id="panel-br"></div>
+  <!-- Left sidebar: player list -->
+  <div id="players-sidebar">
+    <div id="players-sidebar-title">👥 Jugadores</div>
+    <div id="players-list"></div>
+  </div>
 
-  <!-- Game log sidebar -->
+  <!-- Right sidebar: game log -->
   <div id="log-panel">
-    <div id="log-title">📋 Registro de Juego</div>
+    <div id="log-title">📋 Registro</div>
+    <div id="log-filter">
+      <button class="log-filter-btn active" data-type="all">Todo</button>
+      <button class="log-filter-btn" data-type="money">💰</button>
+      <button class="log-filter-btn" data-type="move">🎲</button>
+      <button class="log-filter-btn" data-type="event">⚡</button>
+    </div>
     <div id="game-log"></div>
   </div>
 

@@ -37,6 +37,14 @@ const CELL_POSITIONS = [
   [11,0],[10,0],[9,0],[8,0],[7,0],[6,0],[5,0],[4,0],[3,0],[2,0],[1,0],
 ];
 
+// Helper to convert hex color to r,g,b string
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3), 16);
+  const g = parseInt(hex.slice(3,5), 16);
+  const b = parseInt(hex.slice(5,7), 16);
+  return `${r},${g},${b}`;
+}
+
 function renderBoard(game) {
   const boardEl = document.getElementById('game-board');
   boardEl.innerHTML = '';
@@ -84,8 +92,11 @@ function renderBoard(game) {
           const color = TERCIA_COLORS[prop.tercia];
           const strip = document.createElement('div');
           strip.className = 'color-strip';
-          strip.style.background = color;
+          strip.style.background = `linear-gradient(90deg, ${color}, ${color}99)`;
           cell.appendChild(strip);
+          // Subtle dark tint matching the region color
+          cell.style.background = `rgba(${hexToRgb(color)}, 0.12)`;
+          cell.style.borderColor = `rgba(${hexToRgb(color)}, 0.35)`;
         }
 
         // Icon area (image placeholder)
@@ -182,6 +193,18 @@ function updateCellOwner(spaceId, playerIndex) {
   }
 }
 
+// Token shapes: each player gets a unique SVG symbol inspired by board game pieces
+const PLAYER_TOKEN_SHAPES = [
+  // Player 1: Top hat (classic monopoly-inspired)
+  `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="14" width="16" height="3" rx="1"/><rect x="7" y="7" width="10" height="8" rx="1"/><rect x="8" y="5" width="8" height="3" rx="1"/></svg>`,
+  // Player 2: Ship / boot
+  `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17l2-8h14l2 8H3z"/><path d="M8 9V6h8v3"/><rect x="10" y="4" width="4" height="3" rx="1"/></svg>`,
+  // Player 3: Star
+  `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>`,
+  // Player 4: Diamond
+  `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 22,9 12,22 2,9"/></svg>`,
+];
+
 function updatePlayerTokens(players) {
   // Clear all token containers
   document.querySelectorAll('.cell-tokens').forEach(el => el.innerHTML = '');
@@ -193,7 +216,9 @@ function updatePlayerTokens(players) {
     const token = document.createElement('div');
     token.className = 'player-token';
     token.style.background = player.color;
-    token.textContent = idx + 1;
+    token.style.color = 'white';
+    token.innerHTML = PLAYER_TOKEN_SHAPES[idx] || `<span>${idx+1}</span>`;
+    token.title = player.name;
     tokensEl.appendChild(token);
   });
 }

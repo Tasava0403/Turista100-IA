@@ -2,21 +2,40 @@
 // PROPERTIES DATA - Turista Mundial
 // ============================================================
 
+// Colores vibrantes por región/temática
 const TERCIA_COLORS = {
-  1: '#8B4513',
-  2: '#B22222',
-  3: '#1E90FF',
-  4: '#4B0082',
-  5: '#228B22',
-  6: '#A0522D',
-  7: '#2F4F4F',
-  8: '#FFD700',
-  9: '#708090',
-  10: '#006400',
-  11: '#FF8C00',
-  12: '#FF1493',
-  13: '#00CED1',
-  14: '#9400D3',
+  1: '#8B5E3C',   // Tercia 1: Prehistoria - marrón tierra fósil
+  2: '#CC2936',   // Tercia 2: Asia Comunista - rojo soviético
+  3: '#1565C0',   // Tercia 3: América del Norte - azul bandera
+  4: '#6A1B9A',   // Tercia 4: Imperios del Siglo XX - púrpura imperial
+  5: '#2E7D32',   // Tercia 5: Mesoamérica - verde jade maya
+  6: '#BF360C',   // Tercia 6: Edades de la Humanidad - naranja bronce
+  7: '#01579B',   // Tercia 7: Sistema Solar - azul cosmos profundo
+  8: '#B71C1C',   // Tercia 8: Europa Colonial - rojo sangre real
+  9: '#4E342E',   // Tercia 9: Órdenes Históricas - café vikingo
+  10: '#1B5E20',  // Tercia 10: Selvas del Mundo - verde selva
+  11: '#E65100',  // Tercia 11: Universidades - naranja académico
+  12: '#5D4037',  // Tercia 12: Eras del Tiempo - marrón pergamino
+  13: '#00695C',  // Tercia 13: Transporte - verde esmeralda
+  14: '#283593',  // Tercia 14: Eras Climáticas - azul glaciar
+};
+
+// Colores de fondo suaves para casillas (más claros)
+const TERCIA_BG_COLORS = {
+  1: '#FFF3E0',   // warm cream
+  2: '#FFEBEE',   // soft red
+  3: '#E3F2FD',   // soft blue
+  4: '#F3E5F5',   // soft purple
+  5: '#E8F5E9',   // soft green
+  6: '#FBE9E7',   // soft orange
+  7: '#E1F5FE',   // soft sky
+  8: '#FFCDD2',   // soft crimson
+  9: '#EFEBE9',   // soft brown
+  10: '#F1F8E9',  // soft lime
+  11: '#FFF8E1',  // soft amber
+  12: '#EFEBE9',  // soft sepia
+  13: '#E0F2F1',  // soft teal
+  14: '#E8EAF6',  // soft indigo
 };
 
 const PROPERTIES = {
